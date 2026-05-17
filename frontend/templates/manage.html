@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Shield — Device Management</title>
+    <meta name="description" content="Manage authorized, unauthorized, and blocked devices on your WiFi network.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- ── Header ───────────────────────────────────────── -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div class="header-text">
+                <h1>Device Manager</h1>
+                <p class="subtitle">WiFi Shield Control Panel</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/" class="btn btn-back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+            <button class="btn btn-scan" id="btn-scan" onclick="triggerScan()">
+                <i class="fas fa-radar" id="scan-icon"></i>
+                <span>Scan Now</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main-content manage-page">
+
+        <!-- Unauthorized -->
+        <div class="section-card full-width danger-border manage-section">
+            <div class="section-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Unauthorized Devices</h2>
+                <span class="count-badge danger" id="manage-unauth-count">0</span>
+            </div>
+            <p class="section-desc">These devices are NOT recognized. You can Allow or Block them.</p>
+            <div class="table-wrapper">
+                <table class="device-table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manage-unauth-body">
+                        <tr><td colspan="3" class="empty-cell">No unauthorized devices</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Authorized -->
+        <div class="section-card full-width safe-border manage-section">
+            <div class="section-header">
+                <h2><i class="fas fa-check-circle"></i> Authorized Devices</h2>
+                <span class="count-badge safe" id="manage-auth-count">0</span>
+            </div>
+            <p class="section-desc">These devices are trusted and allowed on your network.</p>
+            <div class="table-wrapper">
+                <table class="device-table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manage-auth-body">
+                        <tr><td colspan="3" class="empty-cell">No authorized devices</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Blocked -->
+        <div class="section-card full-width blocked-border manage-section">
+            <div class="section-header">
+                <h2><i class="fas fa-ban"></i> Blocked Devices</h2>
+                <span class="count-badge warning" id="manage-blocked-count">0</span>
+            </div>
+            <p class="section-desc">These devices are blocked from your network.</p>
+            <div class="table-wrapper">
+                <table class="device-table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manage-blocked-body">
+                        <tr><td colspan="3" class="empty-cell">No blocked devices</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <p><i class="fas fa-shield-halved"></i> WiFi Shield v2.0 — Device Management</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Shield — Intrusion Detection System</title>
+    <meta name="description" content="Real-time WiFi intrusion detection dashboard. Monitor, authorize, and block devices on your network.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="scan-overlay" class="scan-overlay hidden">
+        <div class="scan-spinner">
+            <div class="spinner-ring"></div>
+            <p>Scanning Network...</p>
+        </div>
+    </div>
+
+    <!-- ── Header ───────────────────────────────────────── -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div class="header-text">
+                <h1>WiFi Shield</h1>
+                <p class="subtitle">Intrusion Detection System</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="last-scan" id="last-scan">
+                <i class="fas fa-clock"></i>
+                <span>Waiting for scan...</span>
+            </div>
+            <button class="btn btn-scan" id="btn-scan" onclick="triggerScan()">
+                <i class="fas fa-satellite-dish" id="scan-icon"></i>
+                <span>Scan Now</span>
+            </button>
+            <div class="live-indicator" id="live-indicator">
+                <span class="live-dot"></span>
+                <span>LIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── Alert Banner ─────────────────────────────────── -->
+    <div class="alert-banner" id="alert-banner">
+        <div class="alert-content">
+            <i class="fas fa-check-circle" id="alert-icon"></i>
+            <span id="alert-text">Initializing scanner...</span>
+        </div>
+    </div>
+
+    <!-- ── Navigation ───────────────────────────────────── -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+            <i class="fas fa-chart-pie"></i> Overview
+        </button>
+        <button class="nav-tab" data-tab="devices" onclick="switchTab('devices')">
+            <i class="fas fa-network-wired"></i> All Devices
+        </button>
+        <button class="nav-tab" data-tab="unauthorized" onclick="switchTab('unauthorized')">
+            <i class="fas fa-exclamation-triangle"></i> Unauthorized
+            <span class="tab-badge hidden" id="unauth-badge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="blocked" onclick="switchTab('blocked')">
+            <i class="fas fa-ban"></i> Blocked
+        </button>
+    </nav>
+
+    <!-- ── Main Content ─────────────────────────────────── -->
+    <main class="main-content">
+
+        <!-- Overview Tab -->
+        <section class="tab-panel active" id="panel-overview">
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <div class="stat-icon"><i class="fas fa-wifi"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-total">0</span>
+                        <span class="stat-label">Total Devices</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-authorized">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-authorized">0</span>
+                        <span class="stat-label">Authorized</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-unauthorized">
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-unauthorized">0</span>
+                        <span class="stat-label">Unauthorized</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-blocked">
+                    <div class="stat-icon"><i class="fas fa-ban"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="stat-blocked">0</span>
+                        <span class="stat-label">Blocked</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-grid">
+                <div class="section-card danger-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Unauthorized Devices</h2>
+                        <span class="count-badge danger" id="overview-unauth-count">0</span>
+                    </div>
+                    <div class="device-list" id="overview-unauthorized">
+                        <div class="empty-state">
+                            <i class="fas fa-shield-halved"></i>
+                            <p>No unauthorized devices detected</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card safe-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-check-circle"></i> Authorized Devices</h2>
+                        <span class="count-badge safe" id="overview-auth-count">0</span>
+                    </div>
+                    <div class="device-list" id="overview-authorized">
+                        <div class="empty-state">
+                            <i class="fas fa-plus-circle"></i>
+                            <p>No authorized devices yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Devices Tab -->
+        <section class="tab-panel" id="panel-devices">
+            <div class="section-card full-width">
+                <div class="section-header">
+                    <h2><i class="fas fa-network-wired"></i> All Connected Devices</h2>
+                    <span class="count-badge neutral" id="all-devices-count">0</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="device-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-devices-body">
+                            <tr><td colspan="4" class="empty-cell">Waiting for scan data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Unauthorized Tab -->
+        <section class="tab-panel" id="panel-unauthorized">
+            <div class="section-card full-width danger-border">
+                <div class="section-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Unauthorized Devices</h2>
+                    <span class="count-badge danger" id="unauth-devices-count">0</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="device-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unauth-devices-body">
+                            <tr><td colspan="4" class="empty-cell">No unauthorized devices</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blocked Tab -->
+        <section class="tab-panel" id="panel-blocked">
+            <div class="section-card full-width blocked-border">
+                <div class="section-header">
+                    <h2><i class="fas fa-ban"></i> Blocked Devices</h2>
+                    <span class="count-badge warning" id="blocked-devices-count">0</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="device-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blocked-devices-body">
+                            <tr><td colspan="4" class="empty-cell">No blocked devices</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p><i class="fas fa-shield-halved"></i> WiFi Shield v2.0 — Real-time Intrusion Detection</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
